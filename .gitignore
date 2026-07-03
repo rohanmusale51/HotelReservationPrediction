@@ -1,3 +1,6 @@
 venv/
 notebook/random_forest.pkl
 "notebook/random_forest.pkl" 
+mlruns/
+logs/
+MLOPS_PROJECT_1.egg-info/
