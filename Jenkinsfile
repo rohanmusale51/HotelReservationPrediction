@@ -32,6 +32,28 @@ pipeline {
                     '''
                 }
             }
-        }            
+        }
+
+        stage('Building and Pushing Docker Image to Artifact Registry') {
+            steps {
+                withCredentials([file(credentialsId: 'gcp-key', variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
+                    script {
+                        echo 'Building and Pushing Docker Image to Artifact Registry.............'
+                        sh '''
+                        export PATH=$PATH:${GCLOUD_PATH}
+
+                        gcloud auth activate-service-account --key-file=${GOOGLE_APPLICATION_CREDENTIALS}
+                        gcloud config set project ${GCP_PROJECT}
+
+                        # Configure Docker for Artifact Registry
+                        gcloud auth configure-docker ${REGION}-docker.pkg.dev --quiet
+
+                        docker build -t ${REGION}-docker.pkg.dev/${GCP_PROJECT}/${REPO_NAME}/${IMAGE_NAME}:latest .
+                        docker push ${REGION}-docker.pkg.dev/${GCP_PROJECT}/${REPO_NAME}/${IMAGE_NAME}:latest
+                        '''
+                    }
+                }
+            }
+        }
     }
 }
